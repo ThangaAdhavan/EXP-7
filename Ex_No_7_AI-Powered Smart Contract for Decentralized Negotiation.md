@@ -1,41 +1,37 @@
 # Experiment 7: AI-Powered Smart Contract for Decentralized Negotiation
-# Aim:
-# To create a smart contract that integrates AI logic for automated negotiation in decentralized commerce. The contract adjusts price and conditions dynamically based on real-time market trends using an on-chain AI model.
 
-# Algorithm:
-## Step 1: AI-Powered Dynamic Pricing
-Seller lists an item with a minimum price and negotiation range.
+## Name: THANGAADHAVAN S
 
+## Reg.no: 212225240168
 
-Buyer submits an offer price.
+## Aim
 
+To create a smart contract that integrates AI logic for automated negotiation in decentralized commerce. The contract adjusts prices dynamically based on predefined pricing algorithms and negotiation ranges using Solidity.
 
-AI logic (simulated using Solidity algorithms) evaluates the price based on:
+## Algorithm
 
+### Step 1: AI-Powered Dynamic Pricing
 
-Market demand (tracked using on-chain transactions).
+1. The seller lists an item with a minimum price, maximum price, and base price.
+2. The buyer submits an offer price.
+3. The smart contract evaluates the offer using Solidity-based dynamic pricing logic.
+4. The pricing algorithm considers the base price, minimum price, maximum price, and buyer's offer.
 
+### Step 2: Smart Contract Counteroffer
 
-Historical transaction data.
+1. The contract automatically generates a counteroffer if the buyer's offer is below the acceptable price.
+2. If the buyer's offer meets the calculated price, the transaction is executed on-chain.
+3. If the offer is too low, the buyer receives a refund and the counteroffer is displayed.
 
+### Step 3: Settlement and Price Learning
 
-Time-based price fluctuations.
+1. Completed transactions are recorded on the blockchain.
+2. Transaction events provide a record of completed sales.
+3. The pricing mechanism can be extended to incorporate historical transaction data and AI-based learning.
 
+## Program
 
-## Step 2: Smart Contract Counteroffer
-The contract automatically generates a counteroffer if the buyer’s price is within the negotiation range.
-
-
-If the buyer accepts, the transaction is executed on-chain.
-
-
-## Step 3: Settlement and Price Learning
-Every completed transaction updates the price learning algorithm to refine future pricing decisions.
-
-
-
-# Program:
-```
+```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -56,66 +52,89 @@ contract AIPoweredNegotiation {
     event CounterOffer(uint256 itemId, uint256 counterOffer);
     event Sold(uint256 itemId, address buyer, uint256 finalPrice);
 
-    function listItem(uint256 _basePrice, uint256 _minPrice, uint256 _maxPrice) public {
-        require(_minPrice <= _basePrice && _basePrice <= _maxPrice, "Invalid price range");
-        
-        items[itemCount] = Item(msg.sender, _minPrice, _maxPrice, _basePrice, false);
+    function listItem(
+        uint256 _basePrice,
+        uint256 _minPrice,
+        uint256 _maxPrice
+    ) public {
+        require(
+            _minPrice <= _basePrice && _basePrice <= _maxPrice,
+            "Invalid price range"
+        );
+
+        items[itemCount] = Item(
+            msg.sender,
+            _minPrice,
+            _maxPrice,
+            _basePrice,
+            false
+        );
+
         emit ItemListed(itemCount, _basePrice);
         itemCount++;
     }
 
     function makeOffer(uint256 _itemId, uint256 _offerPrice) public payable {
         Item storage item = items[_itemId];
+
         require(!item.sold, "Item already sold");
         require(msg.value == _offerPrice, "Incorrect offer amount");
 
         emit OfferMade(_itemId, msg.sender, _offerPrice);
 
-        uint256 aiCounterOffer = dynamicPricing(item.basePrice, item.minPrice, item.maxPrice, _offerPrice);
+        uint256 aiCounterOffer = dynamicPricing(
+            item.basePrice,
+            item.minPrice,
+            item.maxPrice,
+            _offerPrice
+        );
 
         if (_offerPrice >= aiCounterOffer) {
             item.sold = true;
             payable(item.seller).transfer(_offerPrice);
             emit Sold(_itemId, msg.sender, _offerPrice);
         } else {
-            payable(msg.sender).transfer(_offerPrice); // Refund buyer
+            payable(msg.sender).transfer(_offerPrice);
             emit CounterOffer(_itemId, aiCounterOffer);
         }
     }
 
-    function dynamicPricing(uint256 base, uint256 min, uint256 max, uint256 offer) private pure returns (uint256) {
+    function dynamicPricing(
+        uint256 base,
+        uint256 min,
+        uint256 max,
+        uint256 offer
+    ) private pure returns (uint256) {
         if (offer >= max) return max;
         if (offer >= base) return base;
-        uint256 counter =(base+offer)/2;
-        return counter < min ? min : counter; // Enforce a Minimum bound
-        
+
+        uint256 counter = (base + offer) / 2;
+
+        return counter < min ? min : counter;
     }
 }
 ```
 
-# Expected Output:
-Buyers submit offers, and the contract auto-negotiates the price.
+## Expected Output
 
+- Sellers can list items with a predefined price range.
+- Buyers can submit offers for listed products.
+- The smart contract evaluates offers using dynamic pricing logic.
+- If the buyer's offer is acceptable, the transaction is completed.
+- If the offer is too low, the buyer receives a refund and a counteroffer is generated.
 
-If the buyer’s offer is fair, the deal is executed.
+## Output Screenshot
 
+![AI-Powered Negotiation Output](https://github.com/RajathuraiK/AI-Powered-Smart-Contract-for-Decentralized-Negotiation/raw/main/output-01.png)
 
-If the offer is too low, the contract suggests a counteroffer.
+## High-Level Overview
 
+- Demonstrates automated price negotiation using Solidity smart contracts.
+- Mimics real-world price negotiations through dynamic pricing algorithms.
+- Provides secure and transparent transactions using blockchain technology.
+- Can be extended using AI oracles for real-time market data.
+- Inspired by AI-enhanced commerce and decentralized auction platforms.
 
+## RESULT
 
-# High-Level Overview:
-First-of-its-kind AI-powered pricing contract.
-
-
-Mimics real-world price negotiations using dynamic on-chain pricing.
-
-
-Can be extended to AI oracles for real-time market data.
-
-
-Inspired by AI-enhanced commerce and eBay-like decentralized auctions.
-
-# RESULT:
-
-
+Hence, the smart contract for AI-Powered Decentralized Negotiation was successfully developed and implemented. The contract demonstrates automated price evaluation, counteroffer generation, and secure transaction settlement using blockchain technology.
